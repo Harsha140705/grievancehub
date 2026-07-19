@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: grievancehub-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: grievancehub
+      POSTGRES_USER: grievancehub
+      POSTGRES_PASSWORD: grievancehub_dev
+    ports:
+      - "5433:5432"
+    volumes:
+      - grievancehub_pgdata:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U grievancehub -d grievancehub"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  grievancehub_pgdata:
